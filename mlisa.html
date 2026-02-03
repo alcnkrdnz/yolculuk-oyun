@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>yol minigame</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(135deg, #b3d9ff, #e6f2ff);
+            overflow: hidden;
+            color: #2c3e50;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .heart {
+            position: fixed;
+            bottom: -10px;
+            color: rgba(52, 152, 219, 0.4);
+            font-size: 24px;
+            animation: floatUp 6s linear infinite;
+            z-index: -1;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+
+        #game-box {
+            width: 90%;
+            max-width: 480px;
+            padding: 35px 25px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        h1 { font-size: 19px; margin-bottom: 20px; color: #2980b9; font-weight: 700; }
+        #feedback { font-size: 13px; font-weight: 600; color: #3498db; height: 18px; margin-bottom: 8px; }
+        .question { font-size: 15px; margin-bottom: 25px; font-weight: 500; line-height: 1.6; color: #34495e; min-height: 60px; }
+        
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .btn {
+            padding: 12px;
+            border-radius: 12px;
+            background: #fff;
+            color: #2980b9;
+            font-weight: 600;
+            border: 2px solid #d6eaf8;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+        }
+        .btn:hover { background: #ebf5fb; }
+        .btn.correct { background: #27ae60 !important; color: white !important; border-color: #27ae60 !important; }
+        .btn.wrong { background: #e74c3c !important; color: white !important; border-color: #e74c3c !important; }
+
+        #progress-bar { width: 100%; height: 6px; background: #ecf0f1; border-radius: 10px; margin-top: 25px; overflow: hidden; }
+        #progress-fill { width: 0%; height: 100%; background: #3498db; transition: width 0.4s ease; }
+
+        #final-screen { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="game-box">
+    <div id="quiz-screen">
+        <h1 id="title">M Lisa Envanter Analizi</h1>
+        <div id="feedback"></div>
+        <p class="question" id="q-text">Sistem hazırlanıyor...</p>
+        <div class="options" id="opt-container"></div>
+        <div id="progress-bar"><div id="progress-fill"></div></div>
+    </div>
+
+    <div id="final-screen">
+        <h1 style="color: #2980b9;">Veri Analizi Başarılı 💙</h1>
+        <p style="line-height: 1.8; color: #2c3e50; font-size: 16px; margin-top: 15px;">
+            Tebrikler Ceren, 20 soruyu da teknik bir hatasız tamamladın. <br><br><br><br>
+            <b>💙</b>
+        </p>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "'Kimsin sen, neden çıktın karşıma' dizesi şarkının devamında hangi ifade ile birleşmektedir?", a: ["Hadi söyle bana", "Nereden geldin ama", "Gözlerin daldı uzağa"], c: 0 },
+        { q: "M Lisa tarafından coverlanan 'Kimsin Sen' eserinin orijinal bestecisi ve yorumcusu kimdir?", a: ["Tarkan", "Serdar Ortaç", "Mustafa Sandal"], c: 1 },
+        { q: "'Araba' adlı parçada geçen 'Araba aldım sana...' dizesi teknik olarak nasıl tamamlanmaktadır?", a: ["Beni bekle diye", "Benimle gez diye", "Seni göreyim diye"], c: 1 },
+        { q: "'Kimsin Sen' şarkısında geçen 'Yüreğimde bir ... var' dizesindeki boşluğa hangi kelime gelmelidir?", a: ["Sızı", "Yangın", "Boşluk"], c: 1 },
+        { q: "'Ellerine' parçasının nakarat bölümünde hangi uzva 'kurban olayım' ifadesi vurgulanmaktadır?", a: ["Gözlerine", "Ellerine", "Dillerine"], c: 1 },
+        { q: "'Aşkım' adlı eserde geçen 'Sen benim en güzel...' cümlesi hangisiyle tamamlanmaktadır?", a: ["Rüyam", "Yanılgım", "Dualarım"], c: 1 },
+        { q: "'Kimsin Sen' şarkısında geçen 'Hangi rüzgar attı seni...' dizesinin son kelimesi hangisidir?", a: ["Yollara", "Kollarıma", "Dünyama"], c: 1 },
+        { q: "'Gayrimeşru' parçasında yer alan 'Gecelerce bekledim seni...' dizesi hangi konum bilgisini içermektedir?", a: ["Sokaklarda", "Yollarda", "Kapılarda"], c: 0 },
+        { q: "'Beni Benden' parçasında geçen 'Gözlerimi kapatsam da...' dizesi hangi şarkıya aittir?", a: ["Gayrimeşru", "Araba", "Beni Benden"], c: 2 },
+        { q: "'Kimsin Sen' şarkısında yer alan 'Bırakma beni ...' dizesindeki boşluk hangisidir?", a: ["Uzaklarda", "Yalnız başıma", "Tek başıma"], c: 2 },
+        { q: "Aşağıdakilerden hangisi M Lisa'nın diskografisinde yer alan bir eserdir?", a: ["Yandım", "Gayrimeşru", "Kardelen"], c: 1 },
+        { q: "'Aşkım' şarkısında geçen 'Yanımda kal, gitme...' ifadesi hangi tema üzerine kuruludur?", a: ["Ayrılık", "Bağlılık", "Yalnızlık"], c: 1 },
+        { q: "'Kimsin Sen' şarkısının genel atmosferi aşağıdakilerden hangisiyle tanımlanabilir?", a: ["Sert ve Agresif", "Nostaljik ve Melodik", "Klasik Müzik"], c: 1 },
+        { q: "'Dudaklarımda adın...' dizesi hangi eser kapsamında değerlendirilmektedir?", a: ["Ellerine", "Araba", "Beni Benden"], c: 2 },
+        { q: "M Lisa'nın seslendirdiği 'Araba' şarkısı hangi yılın popüler bir cover çalışmasıdır?", a: ["2020", "2023", "2024"], c: 2 },
+        { q: "'Sonunu bile bile...' ifadesi M Lisa'nın hangi parçasında yer bulmaktadır?", a: ["Araba", "Beni Benden", "Aşkım"], c: 2 },
+        { q: "'Kimsin Sen' şarkısında 'Beni benden aldın' dizesi yer almakta mıdır?", a: ["Evet", "Hayır", "Sadece nakaratta"], c: 0 },
+        { q: "'Yüreğimde bir yangın var' dizesi hangi şarkıda geçmektedir?", a: ["Kimsin Sen", "Araba", "Gayrimeşru"], c: 0 },
+        { q: "M Lisa'nın müzikal tarzı genel olarak hangi kategoride sınıflandırılabilir?", a: ["Pop / Alternatif", "Ağır Metal", "Opera"], c: 0 },
+        { q: "Mevcut verilere göre, seni dünyada en çok kim seviyor olabilir?", a: ["Genel çevre", "Ben (Sevgilin) 💙", "Hiç kimse"], c: 1 }
+    ];
+
+    let currentIdx = 0;
+
+    function loadQuestion() {
+        const qData = questions[currentIdx];
+        document.getElementById("q-text").innerText = qData.q;
+        document.getElementById("title").innerText = `M Lisa Teknik Testi: Soru ${currentIdx + 1}/20`;
+        
+        const container = document.getElementById("opt-container");
+        container.innerHTML = "";
+        
+        qData.a.forEach((opt, i) => {
+            const btn = document.createElement("button");
+            btn.className = "btn";
+            btn.innerText = opt;
+            btn.onclick = () => check(i, btn);
+            container.appendChild(btn);
+        });
+        document.getElementById("progress-fill").style.width = ((currentIdx + 1) / 20) * 100 + "%";
+    }
+
+    function check(idx, btn) {
+        if(idx === questions[currentIdx].c) {
+            btn.classList.add("correct");
+            document.getElementById("feedback").innerText = "Doğru yanıt onaylandı.";
+            setTimeout(() => {
+                document.getElementById("feedback").innerText = "";
+                currentIdx++;
+                if(currentIdx < questions.length) loadQuestion();
+                else showFinal();
+            }, 600);
+        } else {
+            btn.classList.add("wrong");
+            document.getElementById("feedback").innerText = "Geçersiz yanıt. Yeniden deneyiniz.";
+            setTimeout(() => {
+                btn.classList.remove("wrong");
+                document.getElementById("feedback").innerText = "";
+            }, 500);
+        }
+    }
+
+    function showFinal() {
+        document.getElementById("quiz-screen").style.display = "none";
+        document.getElementById("final-screen").style.display = "block";
+    }
+
+    setInterval(() => {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.innerHTML = "💙"; 
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 6000);
+    }, 800);
+
+    loadQuestion();
+</script>
+</body>
+</html>
